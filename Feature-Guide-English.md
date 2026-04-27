@@ -25,7 +25,7 @@ The Home page is for daily use:
 - Start or stop recording.
 - See main and backup trigger states.
 - See recent 24-hour, 7-day, speed, and saved time estimates.
-- After a successful input, temporarily view the latest recognized text in the current window. It is not written into usage stats and is cleared when the window closes or a new recording starts.
+- After a successful input, temporarily view and copy the latest recognized text in the current window. It is not written into usage stats, logs, or diagnostic reports, and is cleared when the window closes or a new recording starts.
 
 ## 3. Global Triggers
 
@@ -49,11 +49,13 @@ Defaults. These are internal defaults, so most users do not need to change them 
 - Channels: `1`
 - Segment size: `200ms`
 - Max recording duration: `300s`
+- Local silence auto-stop: `10s`
 
 Tips:
 
 - Select a fixed input device if you have multiple microphones.
 - Low volume, long distance, noisy rooms, and disabled Windows microphone permission can cause empty recognition.
+- If a recording contains no useful speech, VoxType uses the local silence fallback to stop recording instead of waiting for the maximum duration.
 - System-volume mute while recording is off by default; enable it only if echo affects recognition.
 
 ## 5. Doubao Streaming ASR
@@ -67,6 +69,8 @@ Quality and latency factors:
 | Factor | Recommendation |
 | --- | --- |
 | Audio segment | Keep the internal default 200ms |
+| Server endpointing | `end_window_size` defaults to 800ms; existing manual config is preserved |
+| Local silence fallback | Continuous silence stops recording after 10 seconds by default |
 | Final result timeout | Default 15s; adjust only for network/service issues |
 | Hotwords | Important for proper nouns and product names |
 | Recent context | Useful for continuous writing, but disabled by default for privacy |
@@ -193,6 +197,7 @@ Updates:
 
 - Manual update check is in advanced settings.
 - Startup auto-check is enabled by default.
+- When a new version is available, notices and the update panel provide an "Update now" action.
 - Updates download the NSIS installer from GitHub Releases, exit the current app to release files, and try to open the new version after installation.
 
 ## 13. Latency Optimization

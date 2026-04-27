@@ -135,8 +135,8 @@ Advanced settings:
 - Backup triggers: main shortcut switch, middle mouse, right Alt.
 - Paste compatibility: full paste mode, clipboard restore, restore delay.
 - Caption fine-tuning: colors, width, height, bottom margin.
-- Recording and troubleshooting: max recording time, mute system volume while recording.
-- Updates and diagnostics: check updates, download updates, open logs, copy diagnostic report.
+- Recording and troubleshooting: max recording time, local silence auto-stop, mute system volume while recording.
+- Updates and diagnostics: check updates, update now, open logs, copy diagnostic report.
 
 ## 7. Recommended Defaults
 
@@ -147,6 +147,7 @@ Advanced settings:
 | Right Alt | Off | May conflict with IME or system shortcuts |
 | Paste mode | Auto paste | Works for most fields |
 | Clipboard restore | On | Restores previous clipboard when possible |
+| Silence auto-stop | 10 seconds | Prevents server endpointing misses from recording until the max duration |
 | Recent context | Off | More conservative by default |
 | Automatic hotwords | Off | Does not store transcript history by default |
 | Mute system volume while recording | Off | Avoids affecting meetings, videos, and notifications |
@@ -173,6 +174,15 @@ api_key = ""
 model = "qwen3.5-plus"
 min_chars = 40
 enable_thinking = false
+```
+
+Recording:
+
+```toml
+[audio]
+max_record_seconds = 300
+silence_auto_stop_seconds = 10
+mute_system_volume_while_recording = false
 ```
 
 Triggers:
@@ -208,7 +218,7 @@ github_repo = "zkwi/VoxType"
 2. Open API Config and fill in Doubao ASR App Key, Access Key, and Resource ID.
 3. Click **Test** for ASR.
 4. Return to Home and put your cursor in a target input field.
-5. Press `Ctrl + Q` to start recording, then press it again to stop.
+5. Press `Ctrl + Q` to start recording, then press it again to stop. If input remains silent, VoxType stops automatically after 10 seconds by default.
 6. Wait for final recognition and optional polishing.
 7. If text does not appear in the target field, press `Ctrl + V` manually.
 

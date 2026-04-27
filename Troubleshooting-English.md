@@ -45,6 +45,12 @@ Fix:
 3. Test Doubao ASR from API Config.
 4. Try again in a quieter environment.
 
+Notes:
+
+- Empty recognition becomes a failure. It does not run polishing, paste, or successful statistics.
+- Continuous silence stops the current recording after 10 seconds by default, so a server endpointing miss does not record until the maximum duration.
+- If you need long pauses, adjust "Silence auto-stop seconds" in advanced Options. Set it to `0` to disable the local silence fallback.
+
 ## Recognition Finished But Text Was Not Pasted
 
 Possible causes:
@@ -128,6 +134,8 @@ Fix:
 ## Auto Update Installed But Did Not Open the New Version
 
 Recent versions use silent NSIS installation and try to reopen VoxType after installation.
+
+When a new version is available, the Home/Options notice provides an "Update now" action to start download and installation.
 
 If it still does not open:
 

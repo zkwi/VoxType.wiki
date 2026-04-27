@@ -23,6 +23,15 @@ VoxType is a lightweight Windows desktop voice input tool. Put the cursor in any
 3. Adjust daily preferences such as shortcut, paste mode, microphone, captions, startup, and tray behavior.
 4. Open advanced settings only when troubleshooting latency, paste compatibility, ASR connection, LLM timeout, or diagnostics.
 
+## Current Defaults Worth Knowing
+
+- Main trigger: `Ctrl + Q`.
+- Right Alt and middle mouse triggers: off by default.
+- Recent context and automatic hotword candidates: off by default.
+- Local silence fallback: continuous silence stops recording after 10 seconds by default.
+- Doubao server endpointing example value: `end_window_size = 800`.
+- Update prompts provide an "Update now" action when a new installer is available.
+
 ## Privacy Basics
 
 - `config.toml`, logs, local context files, and usage stats are local files and should not be committed.
