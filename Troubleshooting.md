@@ -1,4 +1,4 @@
-# 常见问题与排障
+# VoxType 常见问题与排障：语音输入、ASR、粘贴和更新
 
 English version: [Troubleshooting](Troubleshooting-English)
 
@@ -50,7 +50,7 @@ English version: [Troubleshooting](Troubleshooting-English)
 说明：
 
 - 空识别会进入失败态，不会触发润色、粘贴或成功统计。
-- 默认连续静音 10 秒会自动结束本次录音，避免服务端判停未触发时一直录到最长录音上限。
+- 默认连续低音量 30 秒会按手动停止流程结束本次录音，避免服务端判停未触发时一直录到最长录音上限。
 - 如果确实需要长时间停顿，可在选项页高级设置中调整“静音自动停止秒数”，填 `0` 可关闭本地静音兜底。
 
 ## 识别完成后没有粘贴

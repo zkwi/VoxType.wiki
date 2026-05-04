@@ -1,6 +1,6 @@
-# VoxType User Configuration Guide
+# VoxType User Configuration Guide: Windows Voice Typing, Doubao ASR, and LLM Polishing
 
-This page helps new users configure VoxType with the minimum required setup first, then enable optional quality, shortcut, caption, update, and troubleshooting features as needed.
+This page helps new users configure VoxType for Windows voice typing, speech-to-text, Doubao streaming ASR, optional OpenAI-compatible LLM polishing, automatic paste, clipboard restore, hotwords, and troubleshooting. Start with the minimum required setup, then enable optional quality, shortcut, caption, update, and privacy-related features as needed.
 
 简体中文版本：[用户配置指南](Setup-Guide)
 
@@ -147,7 +147,7 @@ Advanced settings:
 | Right Alt | Off | May conflict with IME or system shortcuts |
 | Paste mode | Auto paste | Works for most fields |
 | Clipboard restore | On | Restores previous clipboard when possible |
-| Silence auto-stop | 10 seconds | Prevents server endpointing misses from recording until the max duration |
+| Local low-volume auto-stop | 30 seconds, threshold `0.03` | Less likely to cut off long dictation or quiet speech than the old 10-second / `0.04` default |
 | Recent context | Off | More conservative by default |
 | Automatic hotwords | Off | Does not store transcript history by default |
 | Mute system volume while recording | Off | Avoids affecting meetings, videos, and notifications |
@@ -181,7 +181,8 @@ Recording:
 ```toml
 [audio]
 max_record_seconds = 300
-silence_auto_stop_seconds = 10
+silence_auto_stop_seconds = 30
+silence_level_threshold = 0.03
 mute_system_volume_while_recording = false
 ```
 
@@ -201,7 +202,7 @@ Output:
 paste_method = "ctrl_v"
 remove_trailing_period = true
 restore_clipboard_after_paste = true
-clipboard_restore_delay_ms = 1800
+clipboard_restore_delay_ms = 800
 ```
 
 Updates:
@@ -218,7 +219,7 @@ github_repo = "zkwi/VoxType"
 2. Open API Config and fill in Doubao ASR App Key, Access Key, and Resource ID.
 3. Click **Test** for ASR.
 4. Return to Home and put your cursor in a target input field.
-5. Press `Ctrl + Q` to start recording, then press it again to stop. If input remains silent, VoxType stops automatically after 10 seconds by default.
+5. Press `Ctrl + Q` to start recording, then press it again to stop. If input remains at low volume, VoxType follows the manual-stop flow after 30 seconds by default.
 6. Wait for final recognition and optional polishing.
 7. If text does not appear in the target field, press `Ctrl + V` manually.
 
@@ -226,3 +227,21 @@ github_repo = "zkwi/VoxType"
 
 - To improve recognition quality, read [Features and Usage Optimization](Feature-Guide-English).
 - For shortcut, paste, update, or microphone issues, read [Troubleshooting](Troubleshooting-English).
+
+## 11. Configuration FAQ
+
+### Is LLM API configuration required?
+
+No. VoxType's core workflow is Windows voice typing with Doubao ASR speech-to-text. LLM polishing is optional and is mainly useful for long dictation cleanup, punctuation fixes, and consistent style.
+
+### Can I use clipboard-only mode?
+
+Yes. If you do not want VoxType to send an automatic paste shortcut, choose clipboard-only mode and paste manually with `Ctrl + V`.
+
+### What should I put in hotwords?
+
+Use names, product names, project names, abbreviations, and technical terms that ASR often misrecognizes. Do not put passwords, ID numbers, customer data, or other sensitive information in hotwords.
+
+### Why are recent context and automatic hotword candidates off by default?
+
+Both features store local transcript history. VoxType keeps them off by default to reduce privacy risk; enable them only when you explicitly want the extra context.

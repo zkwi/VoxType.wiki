@@ -1,4 +1,4 @@
-# Troubleshooting
+# VoxType Troubleshooting: Voice Typing, ASR, Paste, and Updates
 
 简体中文版本：[常见问题与排障](Troubleshooting)
 
@@ -48,7 +48,7 @@ Fix:
 Notes:
 
 - Empty recognition becomes a failure. It does not run polishing, paste, or successful statistics.
-- Continuous silence stops the current recording after 10 seconds by default, so a server endpointing miss does not record until the maximum duration.
+- Continuous low volume follows the manual-stop flow after 30 seconds by default, so a server endpointing miss does not record until the maximum duration.
 - If you need long pauses, adjust "Silence auto-stop seconds" in advanced Options. Set it to `0` to disable the local silence fallback.
 
 ## Recognition Finished But Text Was Not Pasted

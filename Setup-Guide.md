@@ -1,6 +1,6 @@
-# 声写 VoxType 用户配置指南
+# 声写 VoxType 用户配置指南：Windows 语音输入、豆包 ASR 与 LLM 润色
 
-本页面向第一次安装和日常使用 VoxType 的用户。目标是先完成“能用”的最小配置，再按需开启输出质量、触发方式、字幕、更新和排障设置。
+本页面向第一次安装和日常使用 VoxType 的用户，覆盖 Windows 语音输入、语音转文字、豆包流式 ASR、可选 OpenAI 兼容大模型润色、自动粘贴、剪贴板恢复、热词和排障。目标是先完成“能用”的最小配置，再按需开启输出质量、触发方式、字幕、更新和排障设置。
 
 English version: [User Configuration Guide](Setup-Guide-English)
 
@@ -155,7 +155,7 @@ System Prompt 和最小润色字数位于高级设置。
 | 右 Alt | 关闭 | 可能与输入法或快捷键冲突 |
 | 粘贴方式 | 自动粘贴 | 适合大多数输入框 |
 | 剪贴板恢复 | 开启 | 粘贴后尽量恢复原剪贴板 |
-| 连续静音自动停止 | 10 秒 | 防止服务端未判停时录到最长上限 |
+| 连续低音量自动停止 | 30 秒，阈值 `0.03` | 比旧版 10 秒 / `0.04` 更不容易在长句口述或轻声输入时被提前截断 |
 | 最近上下文 | 关闭 | 默认更保守 |
 | 自动热词候选 | 关闭 | 默认不保存正文历史 |
 | 录音时静音系统音量 | 关闭 | 避免影响会议、视频和系统提示 |
@@ -191,7 +191,8 @@ enable_thinking = false
 ```toml
 [audio]
 max_record_seconds = 300
-silence_auto_stop_seconds = 10
+silence_auto_stop_seconds = 30
+silence_level_threshold = 0.03
 mute_system_volume_while_recording = false
 ```
 
@@ -211,7 +212,7 @@ right_alt_enabled = false
 paste_method = "ctrl_v"
 remove_trailing_period = true
 restore_clipboard_after_paste = true
-clipboard_restore_delay_ms = 1800
+clipboard_restore_delay_ms = 800
 ```
 
 更新：
@@ -228,7 +229,7 @@ github_repo = "zkwi/VoxType"
 2. 进入 API配置，填写豆包 ASR 的 App Key、Access Key 和 Resource ID。
 3. 点击豆包 ASR 的 **测试**。
 4. 回到首页，把光标放到目标输入框。
-5. 按 `Ctrl + Q` 开始录音，再按一次停止录音；如果持续静音，默认 10 秒后会自动停止。
+5. 按 `Ctrl + Q` 开始录音，再按一次停止录音；如果持续低音量，默认 30 秒后会按手动停止流程自动停止。
 6. 等待最终识别和可选润色完成。
 7. 如果目标输入框没有出现文字，按 `Ctrl + V` 手动粘贴。
 
@@ -236,3 +237,21 @@ github_repo = "zkwi/VoxType"
 
 - 想提升识别准确率：阅读 [功能特性与使用优化](Feature-Guide) 的“热词与提示词”部分。
 - 粘贴失败、快捷键无反应、更新异常：阅读 [常见问题与排障](Troubleshooting)。
+
+## 11. 配置常见问题
+
+### 必须配置大模型 API 吗？
+
+不必须。VoxType 的核心是 Windows 语音输入和豆包 ASR 语音转文字；大模型润色只是可选后处理，适合长句整理、标点修正和风格统一。
+
+### 只复制到剪贴板还能用吗？
+
+可以。对不希望自动粘贴的场景，可在选项页选择“仅复制到剪贴板”，识别结果会留在剪贴板中，由用户手动 `Ctrl + V`。
+
+### 热词应该怎么写？
+
+热词适合写人名、产品名、项目名、英文缩写和技术词。不要写密码、证件号、客户资料或其他敏感信息。
+
+### 为什么默认关闭最近上下文和自动热词候选？
+
+这两个功能会在本地保存语音输入正文历史。为了减少隐私风险，VoxType 默认关闭，需要用户明确开启后才会记录。

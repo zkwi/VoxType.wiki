@@ -1,6 +1,6 @@
-# Features and Usage Optimization
+# Windows Voice Typing Features and Usage Optimization
 
-This page explains what VoxType does, when each feature is useful, and how to tune it for speed, latency, and recognition quality.
+This page explains VoxType's Windows voice typing, speech-to-text, Doubao streaming ASR, automatic paste, clipboard restore, and optional LLM polishing features. It focuses on when each feature is useful and how to tune it for speed, latency, and recognition quality.
 
 简体中文版本：[功能特性与使用优化](Feature-Guide)
 
@@ -49,7 +49,7 @@ Defaults. These are internal defaults, so most users do not need to change them 
 - Channels: `1`
 - Segment size: `200ms`
 - Max recording duration: `300s`
-- Local silence auto-stop: `10s`
+- Local low-volume auto-stop: `30s`, threshold `0.03`
 
 Tips:
 
@@ -70,7 +70,7 @@ Quality and latency factors:
 | --- | --- |
 | Audio segment | Keep the internal default 200ms |
 | Server endpointing | `end_window_size` defaults to 800ms; existing manual config is preserved |
-| Local silence fallback | Continuous silence stops recording after 10 seconds by default |
+| Local silence fallback | Continuous low volume follows the manual-stop flow after 30 seconds by default |
 | Final result timeout | Default 15s; adjust only for network/service issues |
 | Hotwords | Important for proper nouns and product names |
 | Recent context | Useful for continuous writing, but disabled by default for privacy |
