@@ -1,5 +1,6 @@
 # 声写 VoxType 用户配置指南：Windows 语音输入、豆包 ASR 与 LLM 润色
 
+
 这份指南面向第一次安装和日常使用 VoxType 的用户，覆盖 Windows 语音输入、语音转文字、豆包流式 ASR、可选 OpenAI 兼容大模型润色、自动粘贴、剪贴板恢复、热词和排障。建议先完成“能用”的最小配置，再按需开启输出质量、触发方式、字幕、更新和高级隐私功能。
 
 English version: [User Configuration Guide](Setup-Guide-English)

@@ -1,5 +1,6 @@
 # Windows Voice Typing Features and Usage Optimization
 
+
 This page explains VoxType's Windows voice typing, speech-to-text, Doubao streaming ASR, automatic paste, clipboard restore, and optional LLM polishing features. It focuses on when each feature is useful and how to tune it for speed, latency, and recognition quality.
 
 简体中文版本：[功能特性与使用优化](Feature-Guide)
@@ -13,7 +14,7 @@ Trigger recording → Capture microphone audio → Doubao streaming ASR → Opti
 Main workflow guarantees:
 
 - Empty recognition becomes a failure and does not trigger polishing, paste, or successful statistics.
-- The UI only shows “polishing” when LLM polishing is enabled, text reaches `min_chars`, and Base URL, API Key, and model are complete.
+- The UI only shows "polishing" when LLM polishing is enabled, text reaches `min_chars`, and Base URL, API Key, and model are complete.
 - Floating captions show real-time text, elapsed state, and errors only.
 - Usage statistics do not store recognized text.
 
@@ -43,7 +44,7 @@ Avoid enabling multiple easy-to-misfire triggers unless you really need them.
 
 VoxType uses Rust `cpal` to capture PCM audio.
 
-Defaults. These are internal defaults, so most users do not need to change them in the settings UI:
+Defaults. These are low-level parameters, so most users do not need to change them in the settings UI; edit `config.toml` only when troubleshooting:
 
 - Sample rate: `16000`
 - Channels: `1`
@@ -71,9 +72,10 @@ Quality and latency factors:
 | Audio segment | Keep the internal default 200ms |
 | Server endpointing | `end_window_size` defaults to 800ms; existing manual config is preserved |
 | Local silence fallback | Continuous low volume follows the manual-stop flow after 30 seconds by default |
-| Final result timeout | Default 15s; adjust only for network/service issues |
+| Final result timeout | Default 15s; adjust in `config.toml` only for network/service issues |
 | Hotwords | Important for proper nouns and product names |
 | Recent context | Useful for continuous writing, but disabled by default for privacy |
+| Screen OCR context | On by default, current foreground window only, useful for UI terms, filenames, and code identifiers |
 
 ## 6. Auto Paste and Clipboard Restore
 
@@ -83,16 +85,14 @@ After recognition, VoxType:
 2. Sends `Ctrl+V` or `Shift+Insert`.
 3. Tries to restore the previous clipboard.
 
-Default UI exposes:
+Options exposes:
 
-- Auto paste: recommended.
+- `Ctrl+V`: default and suitable for most text fields.
+- `Shift+Insert`: useful for apps that intercept `Ctrl+V`.
 - Clipboard only: useful when you do not want VoxType to send paste keys.
+- Restore clipboard after paste: on by default.
 
-Advanced settings expose:
-
-- Full paste mode: `ctrl_v` / `shift_insert` / `clipboard_only`
-- Restore clipboard after paste
-- Clipboard restore delay
+Low-level clipboard restore delay, snapshot size, and retry parameters stay in `config.toml`.
 
 If paste fails but text was copied, press `Ctrl + V` manually.
 
@@ -140,7 +140,8 @@ Preserve English technical terms and project names.
 Prompt editing:
 
 - User Prompt template is available from the default page.
-- System Prompt and minimum polishing length are advanced settings.
+- Minimum polishing length is available on Hotwords & prompts.
+- System Prompt stays in `config.toml`.
 - Final prompt preview is available.
 
 ## 9. Automatic Hotword Candidates
@@ -158,7 +159,18 @@ Privacy behavior:
 
 Enable it when you frequently dictate recurring business terms, product names, or people names. Keep it off when your dictated content is highly sensitive.
 
-## 10. Floating Captions
+## 10. Screen OCR Context
+
+Screen OCR context reads text from the current foreground window when recording starts. It helps ASR and the optional LLM understand UI terms, filenames, names, and code identifiers.
+
+Privacy and stability:
+
+- On by default, but captures only the current foreground window, not the full screen.
+- OCR text is used only for the current request and is not written to logs, stats, config, or cache.
+- Failure or timeout is skipped automatically and does not block recording, ASR, polishing, clipboard, or paste.
+- Disable it in Options when the current foreground window contains sensitive content.
+
+## 11. Floating Captions
 
 Captions are designed for recording feedback:
 
@@ -168,9 +180,9 @@ Captions are designed for recording feedback:
 
 Captions do not show paste-state noise, internal paths, or debug stacks.
 
-Use presets first. Fine-tune width, height, colors, and bottom margin only if captions block your content.
+Use presets first. Fine-tune width, height, colors, and bottom margin in `config.toml` only if captions block your content.
 
-## 11. Statistics
+## 12. Statistics
 
 Stats record:
 
@@ -182,12 +194,12 @@ Stats record:
 
 Stats do not store recognized text.
 
-## 12. Tray, Startup, and Updates
+## 13. Tray, Startup, and Updates
 
 Tray:
 
 - Closing the main window hides it to the tray by default.
-- Tray menu can open the main window, open config, open logs, and exit.
+- Tray menu can open the main window, open config, open logs, check updates, restart the app, and exit.
 
 Startup:
 
@@ -195,12 +207,12 @@ Startup:
 
 Updates:
 
-- Manual update check is in advanced settings.
+- Manual update check is available in Options and the tray menu.
 - Startup auto-check is enabled by default.
 - When a new version is available, notices and the update panel provide an "Update now" action.
 - Updates download the NSIS installer from GitHub Releases, exit the current app to release files, and try to open the new version after installation.
 
-## 13. Latency Optimization
+## 14. Latency Optimization
 
 | Goal | Tune first |
 | --- | --- |
@@ -209,4 +221,4 @@ Updates:
 | Faster polishing | Disable thinking and choose a faster model |
 | More reliable paste | Keep clipboard restore enabled and increase restore delay if needed |
 | Fewer accidental triggers | Keep right Alt and middle mouse disabled |
-| Better proper nouns | Maintain hotwords and scene notes |
+| Better proper nouns | Maintain hotwords, scene notes, and screen OCR context |

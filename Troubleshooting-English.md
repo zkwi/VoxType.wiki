@@ -1,32 +1,67 @@
-# VoxType Troubleshooting: Voice Typing, ASR, Paste, and Updates
+# VoxType Troubleshooting
+
 
 简体中文版本：[常见问题与排障](Troubleshooting)
 
 ## Quick Checklist
 
-1. Check the health panel at the top of API Config.
-2. Make sure Doubao ASR App Key, Access Key, and Resource ID are filled in.
-3. Make sure Windows allows desktop apps to access the microphone.
-4. Make sure at least one trigger is enabled.
-5. Make sure the cursor is inside an editable field.
-6. Check whether the target app blocks paste shortcuts.
-7. Use advanced Options to open logs or copy the diagnostic report.
+When something fails, check in this order:
+
+1. API Config setup health has no red blocking item.
+2. Doubao ASR App Key and Access Key are filled in.
+3. Windows allows desktop apps to access the microphone.
+4. Home shows at least one enabled trigger.
+5. The cursor is in an editable text field.
+6. The target app does not block paste shortcuts.
+7. Options can open logs or copy a redacted diagnostic report.
+
+## Blank Startup Window or Stuck Startup Page
+
+### Symptoms
+
+- VoxType opens to a blank main window.
+- VoxType stays on the startup page for a long time.
+- Reinstalling VoxType does not restore the main UI.
+- Other Windows desktop apps that use WebView2 may also fail.
+
+### Cause
+
+VoxType is a Tauri desktop app. Its main window is rendered by Microsoft Edge WebView2 Runtime. If the system WebView2 Runtime is broken, missing, outdated, or blocked by policy, the app frontend cannot load, so VoxType cannot show its normal troubleshooting UI.
+
+For that reason, VoxType should not silently download, elevate, or repair system components from inside the app. The installer handles missing Runtime installation. If the Runtime is already present but broken, repair it manually with the official Microsoft installer.
+
+### Recommended Fix
+
+1. Close VoxType.
+2. Open the official Microsoft WebView2 download page: <https://developer.microsoft.com/microsoft-edge/webview2/>
+3. Download **Evergreen Standalone Installer**. For most Windows 10/11 PCs, choose `x64`.
+4. Save the installer locally, for example `C:\Temp\MicrosoftEdgeWebView2RuntimeInstallerX64.exe`.
+5. Right-click the installer and choose "Run as administrator" to run a repair/overwrite install.
+6. Start VoxType again after the installer finishes.
+7. If the window is still blank, restart Windows and try VoxType again.
+
+You can also run this from an administrator PowerShell:
+
+```powershell
+Start-Process -Wait -Verb RunAs "C:\Temp\MicrosoftEdgeWebView2RuntimeInstallerX64.exe" -ArgumentList "/silent", "/install"
+```
 
 ## `Ctrl + Q` Does Nothing
 
 Possible causes:
 
-- ASR credentials are missing.
-- Main shortcut is disabled.
+- ASR credentials are missing, so the main workflow is locked.
+- The main shortcut is disabled.
 - The shortcut is occupied by another app.
-- VoxType is already starting, stopping, waiting for final result, or pasting.
+- VoxType is starting, stopping, waiting for the final result, polishing, or outputting text.
+- The target app runs as administrator and blocks simulated input from a normal-permission app.
 
 Fix:
 
-1. Open API Config and fill in required ASR fields.
-2. Open Options and check the main shortcut.
-3. Open advanced Options and confirm the main shortcut trigger is enabled.
-4. Try another shortcut.
+1. Open API Config and confirm required ASR fields are filled in.
+2. Open Options and confirm the main shortcut is `Ctrl + Q` and at least one trigger is enabled.
+3. Try another shortcut.
+4. If the target app runs as administrator, try starting VoxType with matching permissions.
 
 ## No Text Was Recognized
 
@@ -34,7 +69,7 @@ Possible causes:
 
 - Microphone permission is disabled.
 - Wrong input device.
-- Microphone volume is too low.
+- Microphone volume is too low or too far away.
 - The recording contains no useful speech.
 - Network or ASR service issue.
 
@@ -49,26 +84,20 @@ Notes:
 
 - Empty recognition becomes a failure. It does not run polishing, paste, or successful statistics.
 - Continuous low volume follows the manual-stop flow after 30 seconds by default, so a server endpointing miss does not record until the maximum duration.
-- If you need long pauses, adjust "Silence auto-stop seconds" in advanced Options. Set it to `0` to disable the local silence fallback.
+- If you need long pauses, adjust or disable the local silence fallback in `config.toml`.
 
-## Recognition Finished But Text Was Not Pasted
+## Recognition Works but Text Is Not Pasted
 
-Possible causes:
+Press `Ctrl + V` manually first. If the text appears, recognition and clipboard writing succeeded, and the target app probably blocked simulated paste.
 
-- Cursor is not in an editable field.
-- Target app blocks `Ctrl + V`.
-- Target app reads the clipboard slowly.
-- Clipboard is temporarily occupied by another program.
+When Home shows "Input completed", VoxType has copied the recognized text and attempted to paste it. Use "Copy text" to write it to the clipboard again, or "View recognized text" to inspect the latest result. This text is kept only in the current window and is cleared when the window closes or the next recording starts.
 
 Fix:
 
 1. Test in Notepad first.
 2. If text was copied, press `Ctrl + V` manually.
-3. Try `Shift + Insert` in advanced paste compatibility settings.
-4. Increase clipboard restore delay.
-5. Use clipboard-only mode for apps that do not support auto paste.
-
-When Home shows "Input completed", VoxType has copied the recognized text and attempted to paste it. Use "Copy text" to write it to the clipboard again, or "View recognized text" to inspect the latest result. This text is kept only in the current window and is cleared when the window closes or the next recording starts.
+3. Try `Shift + Insert` or clipboard-only output in Options.
+4. If the target app reads the clipboard slowly, increase clipboard restore delay in `config.toml`.
 
 ## Previous Clipboard Was Not Fully Restored
 
@@ -79,12 +108,13 @@ Suggestions:
 - Plain text and common rich text are usually more stable.
 - Large clipboard content may hit the snapshot size limit.
 - If restore is partial, VoxType should keep the recognized text available and show a warning.
+- If you often handle large images, tables, or file lists, temporarily disable clipboard restore or use clipboard-only output.
 
 ## LLM Polishing Does Not Run
 
 Possible causes:
 
-- `llm_post_edit.enabled = false`.
+- LLM polishing is disabled.
 - Base URL, API Key, or model is incomplete.
 - Text length is below `min_chars`.
 - LLM connection test fails.
@@ -94,7 +124,7 @@ Fix:
 1. Enable LLM polishing in API Config.
 2. Fill in Base URL, API Key, and model.
 3. Run the LLM test.
-4. Leave it off if you only need ASR.
+4. Leave it off if short text does not need polishing.
 
 ## LLM Polishing Is Slow
 
@@ -103,7 +133,7 @@ Try:
 - Disable thinking.
 - Increase `min_chars` so short text skips polishing.
 - Use a faster model.
-- Increase timeout only for slow networks or models; timeout does not speed up polishing.
+- Increase timeout only for slow networks or models; timeout does not make polishing faster.
 
 ## Hotwords Do Not Help Much
 
@@ -128,37 +158,35 @@ Possible causes:
 
 Fix:
 
-1. Enable automatic hotwords in advanced Hotwords settings.
+1. Enable automatic hotword candidates on Hotwords & prompts.
 2. Use voice input a few times to accumulate local history.
 3. Configure and test LLM API.
 4. Generate candidates manually.
 
-## Auto Update Installed But Did Not Open the New Version
+## Screen OCR Text Has Extra Spaces
 
-Recent versions use silent NSIS installation and try to reopen VoxType after installation.
+Since 0.1.62, VoxType merges extra spaces between adjacent CJK characters before sending screen OCR context to Doubao ASR and the optional LLM. For example, `屏 幕 OCR 上 下 文` is normalized to `屏幕 OCR 上下文`. English acronyms, shortcuts, paths, and number spacing are kept as much as possible.
 
-When a new version is available, the Home/Options notice provides an "Update now" action to start download and installation.
+If the test preview is still obviously poor, confirm that the Windows Chinese OCR language capability is available, and keep the foreground window text clear and unobstructed. If the current window contains sensitive information, disable Screen OCR context in Options; recording, ASR, and paste still work without it.
 
-If it still does not open:
+## Update Fails
 
-1. Open VoxType manually from Start Menu or desktop shortcut.
-2. Check whether security software blocked the installer.
-3. Download the latest installer from GitHub Releases and reinstall.
-4. Copy the diagnostic report for troubleshooting.
+If in-app update fails, download the latest installer manually from GitHub Releases:
+
+<https://github.com/zkwi/VoxType/releases>
+
+You usually do not need to uninstall the old version first. If the installer says files are in use, exit VoxType from the tray and try again.
 
 ## Logs and Diagnostic Report
 
-Open **Options → Advanced Settings → Updates and diagnostics**:
-
-- Open logs.
-- Copy diagnostic report.
-
-Diagnostic reports should be redacted. They should not include real API keys, recognized text, hotwords, prompts, recent context text, or Windows username paths.
+Options and the tray menu can open logs. Options can also copy a redacted diagnostic report.
 
 When reporting an issue, include:
 
 - VoxType version.
 - Windows version.
 - Steps to reproduce.
-- Diagnostic report.
 - Whether the issue reproduces in Notepad.
+- Redacted diagnostic report.
+
+Do not send real API keys, hotwords, prompts, recognized text, screen OCR text, automatic hotword history, unredacted logs, or screenshots that expose Windows username paths.

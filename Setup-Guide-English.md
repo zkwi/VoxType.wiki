@@ -1,5 +1,6 @@
 # VoxType User Configuration Guide: Windows Voice Typing, Doubao ASR, and Optional LLM Polishing
 
+
 This guide is for first-time setup and daily VoxType use. It covers Windows voice typing, speech-to-text with Doubao streaming ASR, optional OpenAI-compatible LLM polishing, automatic paste, clipboard restore, hotwords, and troubleshooting. Start with the minimum setup that makes the main workflow usable, then enable quality, trigger, caption, update, and privacy-related options as needed.
 
 Chinese version: [声写 VoxType 用户配置指南](Setup-Guide)
@@ -253,7 +254,12 @@ github_repo = "zkwi/VoxType"
 7. Wait for final recognition and optional polishing.
 8. If text does not appear in the target field, press `Ctrl + V` manually.
 
-## 10. Common Questions
+## 10. Next Steps
+
+- To improve recognition quality, read [Features and Usage Optimization](Feature-Guide-English).
+- For shortcut, paste, microphone, startup, or update issues, read [Troubleshooting](Troubleshooting-English).
+
+## 11. Common Questions
 
 ### Is LLM API required?
 
