@@ -1,10 +1,10 @@
-# VoxType User Configuration Guide: Windows Voice Typing, Doubao ASR, and LLM Polishing
+# VoxType User Configuration Guide: Windows Voice Typing, Doubao ASR, and Optional LLM Polishing
 
-This page helps new users configure VoxType for Windows voice typing, speech-to-text, Doubao streaming ASR, optional OpenAI-compatible LLM polishing, automatic paste, clipboard restore, hotwords, and troubleshooting. Start with the minimum required setup, then enable optional quality, shortcut, caption, update, and privacy-related features as needed.
+This guide is for first-time setup and daily VoxType use. It covers Windows voice typing, speech-to-text with Doubao streaming ASR, optional OpenAI-compatible LLM polishing, automatic paste, clipboard restore, hotwords, and troubleshooting. Start with the minimum setup that makes the main workflow usable, then enable quality, trigger, caption, update, and privacy-related options as needed.
 
-简体中文版本：[用户配置指南](Setup-Guide)
+Chinese version: [声写 VoxType 用户配置指南](Setup-Guide)
 
-## 1. Installation and Requirements
+## 1. Install and Check Windows Permissions
 
 VoxType targets Windows 10/11.
 
@@ -12,150 +12,170 @@ Download the Windows installer from GitHub Releases:
 
 <https://github.com/zkwi/VoxType/releases>
 
-The installer includes the Microsoft Edge WebView2 Bootstrapper. If WebView2 Runtime is missing, the installer will install it automatically.
+The installer includes the Microsoft Edge WebView2 Bootstrapper. On a clean machine without WebView2 Runtime, the installer installs it automatically.
 
-Before recording, allow desktop apps to access the microphone:
+Before recording, make sure Windows allows desktop apps to access the microphone:
 
 ```text
-Windows Settings → Privacy & security → Microphone → Let desktop apps access your microphone
+Windows Settings -> Privacy & security -> Microphone -> Let desktop apps access your microphone
 ```
 
 ## 2. Main Pages
 
+VoxType has five main pages:
+
 | Page | Purpose |
 | --- | --- |
-| Home | Current input state, start/stop recording, triggers, and input performance |
-| Hotwords & prompts | Custom hotwords, scene notes, polishing prompt, and automatic hotword candidates |
-| API Config | Required Doubao ASR credentials and optional LLM API |
-| Options | Shortcut, paste mode, microphone, captions, startup, and close behavior |
-| Statistics | Recent 24-hour, 7-day, and daily usage statistics |
+| Home | Check current state, start/stop voice input, and see trigger methods |
+| Hotwords & prompts | Manage hotwords, scene notes, polishing prompts, and automatic hotword candidates |
+| API Config | Configure required Doubao ASR credentials and optional LLM API |
+| Options | Configure shortcuts, paste method, microphone, floating captions, startup, and close behavior |
+| Analytics | View recent 24-hour, recent 7-day, and daily usage stats |
 
-Settings are split into three levels:
+The Home voice card shows idle/recording state plus the primary shortcut, middle mouse, and right Alt in compact chips. Recent input and input performance stay below it.
 
-- Default: required or frequent settings.
-- Advanced: troubleshooting or low-frequency settings.
-- `config.toml` only: low-level implementation parameters that remain supported but are not shown in the UI.
+### Current UI Reference
 
-## 3. Required: Doubao ASR
+After a successful input, Home shows "Input completed". This means VoxType copied the text and attempted to paste it. If the target field did not receive text, press `Ctrl + V`, click "Copy text", or inspect the result with "View recognized text". The recognized text is kept only in the current window.
 
-VoxType requires Doubao streaming ASR for the main voice input flow. Without ASR credentials, recording, recognition, and paste actions remain locked.
+<img src="https://raw.githubusercontent.com/zkwi/VoxType/main/screenshots/ScreenShot_2026-05-09_130803_332.png" alt="VoxType Home page with voice input state and input performance" width="820">
 
-Open **API Config → Doubao authentication** and fill in:
+API Config starts with setup health: ASR keys, microphone, paste method, trigger method, and privacy status are shown separately. Only issues that block recording, recognition, or paste should be prominent warnings. Optional settings such as right Alt, middle mouse, recent context, and automatic hotwords should remain softer reminders. Public screenshots should blur real App Keys, Access Keys, and other secrets.
+
+<img src="https://raw.githubusercontent.com/zkwi/VoxType/main/screenshots/ScreenShot_2026-05-09_130827_317.png" alt="VoxType API Config and setup health check" width="820">
+
+## 3. Required: Configure Doubao ASR
+
+The core workflow depends on Doubao streaming ASR. Without ASR credentials, recording, recognition, and paste stay locked.
+
+Open **API Config -> Doubao credentials** and fill in:
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| App Key | Yes | From Volcengine console |
-| Access Key | Yes | From Volcengine console |
-| Resource ID | Yes | Default is usually `volc.seedasr.sauc.duration` |
+| App Key | Yes | From the Volcano Engine console |
+| Access Key | Yes | From the Volcano Engine console |
 
-Then click **Test**.
+The default Resource ID is `volc.seedasr.sauc.duration`. Most users do not need to edit it in the UI; special cases can edit `config.toml`.
 
-Official Doubao documentation:
+Click **Test** after filling credentials. When the test passes, return to Home and start voice input.
+
+API Config also includes **Recognition language**. The default is `zh-CN`. For English, Japanese, Cantonese, or other languages supported by Doubao docs, switch the language here. Choose Auto/service default to omit the language parameter. If ASR testing fails after changing the language, switch back to Auto/service default or confirm the current API mode.
+
+Doubao official docs:
 
 <https://www.volcengine.com/docs/6561/1354869?lang=en>
 
-Never commit real API keys to GitHub or share your local `config.toml`.
+Do not commit real keys, and do not share your local `config.toml`.
 
-## 4. Optional: LLM Polishing API
+## 4. Optional: Configure LLM Polishing
 
-The optional LLM API is used for:
+The LLM API is used for:
 
-- Light text polishing.
-- Structuring longer dictated text.
+- Light polishing of recognized text.
+- Organizing longer dictated text for common scenarios.
 - Generating automatic hotword candidates.
 
-Open **API Config → LLM API**:
+Open **API Config -> LLM API**:
 
 | Field | Notes |
 | --- | --- |
-| Enable polishing | Off means ASR only |
+| Enable polishing | When off, VoxType uses ASR only |
 | Base URL | OpenAI-compatible endpoint, for example `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| API Key | Key from your provider |
+| API Key | Provider API key |
 | Model | For example `qwen3.5-plus` |
 
-Performance recommendations:
+Click **Test** after configuration. If you only need speech recognition, LLM polishing is not required.
 
-- Keep thinking disabled for voice polishing unless your provider requires it.
+Recommendations:
+
+- Thinking is off by default because voice polishing is usually latency-sensitive.
 - Text shorter than `min_chars = 40` is not polished by default.
-- Increase timeout only when the network or model is slow; timeout does not make polishing faster.
+- If the network is unstable, adjust LLM timeout in `config.toml`.
 
 ## 5. Hotwords and Prompts
 
 Open **Hotwords & prompts**.
 
-### Custom Hotwords
+### Hotwords
 
-Use one word or phrase per line:
+Use one item per line. Good hotwords include:
 
-- Names
-- Product names
-- Project names
-- Technical terms
-- English abbreviations
+- Names, company names, product names.
+- Project names, abbreviations, code names.
+- Technical terms that ASR often misrecognizes.
 
-Do not put passwords, ID numbers, phone numbers, or customer-sensitive information in hotwords.
+Do not add passwords, ID numbers, phone numbers, customer data, or other sensitive information.
 
 ### Polishing Prompt
 
-The prompt entry is visible by default. You can edit and save it even when LLM polishing is disabled; it only takes effect after LLM polishing is enabled.
+VoxType includes a default voice-input polishing prompt. It treats recognized text as source material, not instructions. Even if the transcript contains questions, commands, or prompt-like content, the LLM should polish the text rather than answer, execute, or analyze it.
 
-You can:
+The Hotwords page lets you:
 
 - Restore the default prompt.
 - Preview the final prompt.
 - Edit the User Prompt template.
+- Adjust the minimum polishing length.
 
-System Prompt and minimum polishing length are advanced settings.
+System Prompt stays in `config.toml` to keep the normal UI concise.
 
 ### Recent Context
 
-Recent context is disabled by default. When enabled, VoxType stores recent recognition snippets in local `context/recent_context.jsonl` for continuous dictation context.
+Recent context is off by default. When enabled, VoxType saves recent recognized snippets to local `context/recent_context.jsonl` to improve continuity.
 
-It only stores VoxType recognition snippets, does not record keyboard input, does not write text back into `config.toml`, and can be cleared from advanced settings.
+Notes:
+
+- Only VoxType recognition snippets are saved; keyboard input is not recorded.
+- Recent context is not written back to `config.toml`.
+- Delete `context/recent_context.jsonl` to clear it.
 
 ### Automatic Hotword Candidates
 
-Automatic hotword candidates are disabled by default. When enabled, VoxType stores final voice input text locally. Only when you manually click generate will it call the configured LLM service.
+Automatic hotword candidates are off by default. When enabled, VoxType saves final voice-input text locally. Only when the user clicks "Generate candidates" does it send a summary to the configured LLM service.
 
-Candidates are not automatically added. You must select and confirm them.
+Candidates are not added automatically. The user must review and confirm them. The default local history limit is 5000 characters; old 10000-character defaults are migrated to 5000 on config load.
 
-## 6. Options
+## 6. Daily Options
 
-Default Options page:
+Options shows common settings and troubleshooting entry points directly:
 
-| Group | Visible by default |
+| Section | Visible Settings |
 | --- | --- |
-| Usage | Main shortcut, startup, close behavior |
-| Output | Auto paste / clipboard only, remove trailing period |
+| Usage | Primary shortcut, startup, close-window behavior |
+| Output | `Ctrl+V`, `Shift+Insert`, clipboard-only, remove trailing period, restore clipboard after paste |
+| Screen OCR context | Capture current foreground window text at recording start, test Windows OCR |
 | Microphone | Input device |
-| Caption appearance | Preview, color presets, opacity presets |
+| Floating captions | Preview, color presets, opacity presets |
+| Updates and diagnostics | Check for updates, update now, open logs, copy diagnostic report |
 
-Advanced settings:
+Additional visible low-frequency settings:
 
-- Backup triggers: main shortcut switch, middle mouse, right Alt.
-- Paste compatibility: full paste mode, clipboard restore, restore delay.
-- Caption fine-tuning: colors, width, height, bottom margin.
-- Recording and troubleshooting: max recording time, local silence auto-stop, mute system volume while recording.
-- Updates and diagnostics: check updates, update now, open logs, copy diagnostic report.
+- Alternative triggers: middle mouse and right Alt.
+- Recording fallback: low-volume auto-stop.
+
+Screen OCR context is on by default. It captures only the current foreground window, not the full screen. OCR text is lightly normalized, used only for the current ASR/LLM request, and is not written to logs, stats, config, or cache. Disable it in Options when the current window contains sensitive content.
+
+Low-level parameters stay in `config.toml`: Resource ID, ASR WebSocket URL, model name, final-result timeout, max recording seconds, LLM timeout, main hotkey enable flag, mute system volume while recording, OCR character limit and wait time, caption custom size/position/color, clipboard restore delay, snapshot size, and retry parameters.
 
 ## 7. Recommended Defaults
 
-| Setting | Recommended | Why |
+| Config | Recommended Value | Reason |
 | --- | --- | --- |
-| Main shortcut | `Ctrl + Q` | Low conflict and easy to remember |
-| Middle mouse | Off | May conflict with browsers or editors |
-| Right Alt | Off | May conflict with IME or system shortcuts |
-| Paste mode | Auto paste | Works for most fields |
-| Clipboard restore | On | Restores previous clipboard when possible |
-| Local low-volume auto-stop | 30 seconds, threshold `0.03` | Less likely to cut off long dictation or quiet speech than the old 10-second / `0.04` default |
+| Primary shortcut | `Ctrl + Q` | Low conflict, easy to remember |
+| Middle mouse | Off | Can conflict with browsers or editors |
+| Right Alt | Off | Can conflict with IMEs or shortcuts |
+| Paste method | Automatic paste | Works for most text fields |
+| Clipboard restore | On | Tries to restore previous clipboard after paste |
+| Low-volume auto-stop | 30 seconds, threshold `0.03` | Less likely to cut off long or quiet dictation |
+| Screen OCR context | On | Improves names, UI terms, filenames, and code identifiers; disable on sensitive windows |
 | Recent context | Off | More conservative by default |
-| Automatic hotwords | Off | Does not store transcript history by default |
-| Mute system volume while recording | Off | Avoids affecting meetings, videos, and notifications |
+| Automatic hotword candidates | Off | Does not save transcript history by default |
+| Mute system volume while recording | Off | Avoids interrupting meetings, videos, and alerts |
 | Thinking | Off | Faster for voice polishing |
 
 ## 8. Key `config.toml` Fields
 
-Minimal ASR:
+Minimum ASR config:
 
 ```toml
 [auth]
@@ -164,7 +184,7 @@ access_key = ""
 resource_id = "volc.seedasr.sauc.duration"
 ```
 
-Optional LLM:
+Optional LLM config:
 
 ```toml
 [llm_post_edit]
@@ -205,6 +225,15 @@ restore_clipboard_after_paste = true
 clipboard_restore_delay_ms = 800
 ```
 
+Screen OCR context:
+
+```toml
+[screen_context]
+enabled = true
+max_chars = 1200
+timeout_ms = 700
+```
+
 Updates:
 
 ```toml
@@ -213,35 +242,33 @@ auto_check_on_startup = true
 github_repo = "zkwi/VoxType"
 ```
 
-## 9. First Use Checklist
+## 9. First Use Flow
 
 1. Install and start VoxType.
-2. Open API Config and fill in Doubao ASR App Key, Access Key, and Resource ID.
-3. Click **Test** for ASR.
-4. Return to Home and put your cursor in a target input field.
-5. Press `Ctrl + Q` to start recording, then press it again to stop. If input remains at low volume, VoxType follows the manual-stop flow after 30 seconds by default.
-6. Wait for final recognition and optional polishing.
-7. If text does not appear in the target field, press `Ctrl + V` manually.
+2. Open API Config.
+3. Fill in Doubao ASR App Key and Access Key; keep the default Resource ID unless you have a special reason.
+4. Click **Test** for Doubao ASR.
+5. Return to Home and put the cursor in a target input field.
+6. Press `Ctrl + Q` to start recording; press it again to stop, or wait for low-volume auto-stop.
+7. Wait for final recognition and optional polishing.
+8. If text does not appear in the target field, press `Ctrl + V` manually.
 
-## 10. Next Steps
+## 10. Common Questions
 
-- To improve recognition quality, read [Features and Usage Optimization](Feature-Guide-English).
-- For shortcut, paste, update, or microphone issues, read [Troubleshooting](Troubleshooting-English).
+### Is LLM API required?
 
-## 11. Configuration FAQ
+No. VoxType's core workflow is Windows voice typing with Doubao ASR speech-to-text. LLM polishing is optional.
 
-### Is LLM API configuration required?
+### Can I use clipboard-only output?
 
-No. VoxType's core workflow is Windows voice typing with Doubao ASR speech-to-text. LLM polishing is optional and is mainly useful for long dictation cleanup, punctuation fixes, and consistent style.
-
-### Can I use clipboard-only mode?
-
-Yes. If you do not want VoxType to send an automatic paste shortcut, choose clipboard-only mode and paste manually with `Ctrl + V`.
+Yes. In Options, choose clipboard-only output. VoxType will leave the recognized text in the clipboard and skip simulated paste.
 
 ### What should I put in hotwords?
 
-Use names, product names, project names, abbreviations, and technical terms that ASR often misrecognizes. Do not put passwords, ID numbers, customer data, or other sensitive information in hotwords.
+Names, product names, project names, abbreviations, and technical terms. Do not put secrets or sensitive customer data there.
 
 ### Why are recent context and automatic hotword candidates off by default?
 
-Both features store local transcript history. VoxType keeps them off by default to reduce privacy risk; enable them only when you explicitly want the extra context.
+They save voice-input text history locally. VoxType keeps them off by default to reduce privacy risk.
+
+Screen OCR context is on by default, but it does not save transcript history. It reads only the current foreground window at recording start, lightly normalizes OCR text, and attaches it temporarily to the current ASR/LLM request. It does not cache recent OCR screenshots or text.

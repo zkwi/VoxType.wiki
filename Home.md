@@ -11,6 +11,16 @@ VoxType is a lightweight Windows desktop voice typing, dictation, and speech-to-
 - Doubao ASR transcription with optional LLM polishing for cleaner long-form dictation.
 - A local-first open-source workflow with conservative privacy defaults.
 
+## Interface Preview / 界面预览
+
+Home keeps the current input state, shortcut triggers, latest result notice, and input performance in one screen. 首页顶部集中展示语音输入状态和启动方式；识别完成后会提示已复制并尝试粘贴，并提供临时复制或查看本次识别文本的入口。
+
+<img src="https://raw.githubusercontent.com/zkwi/VoxType/main/screenshots/ScreenShot_2026-05-09_130744_793.png" alt="VoxType 中文首页：语音输入状态、启动方式和输入表现" width="820">
+
+API Config shows setup health before the credential forms. API 配置页先展示 ASR 密钥、麦克风、粘贴方式、触发方式和隐私设置状态，再提供豆包 ASR 与可选大模型测试入口。截图中的密钥已脱敏。
+
+<img src="https://raw.githubusercontent.com/zkwi/VoxType/main/screenshots/ScreenShot_2026-05-09_130827_317.png" alt="VoxType English API Config and setup health check" width="820">
+
 ## 简体中文
 
 - [用户配置指南](Setup-Guide)

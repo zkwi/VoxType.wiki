@@ -68,6 +68,8 @@ Fix:
 4. Increase clipboard restore delay.
 5. Use clipboard-only mode for apps that do not support auto paste.
 
+When Home shows "Input completed", VoxType has copied the recognized text and attempted to paste it. Use "Copy text" to write it to the clipboard again, or "View recognized text" to inspect the latest result. This text is kept only in the current window and is cleared when the window closes or the next recording starts.
+
 ## Previous Clipboard Was Not Fully Restored
 
 VoxType tries to restore common clipboard formats. Images, bitmap handles, file handles, large private formats, or very large clipboard content may not be fully backed up.
